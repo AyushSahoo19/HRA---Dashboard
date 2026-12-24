@@ -42,6 +42,11 @@ def add_no_cache_headers(response):
     return response
 
 
+@app.route("/health", methods=["GET"])
+def health():
+    return jsonify({"status": "ok"}), 200
+
+
 @app.route("/", methods=["GET"])
 def index():
     return render_template("index.html")
@@ -145,8 +150,9 @@ def download_file(job_id: str, filename: str):
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5050))
+    host = "0.0.0.0" if os.environ.get("PORT") else "127.0.0.1"
     print(f"\n============================================================")
     print(f"  Haul Road Gradient Analysis Web App")
-    print(f"  Running at: http://127.0.0.1:{port}")
+    print(f"  Running at: http://{host}:{port}")
     print(f"============================================================\n")
-    app.run(host="127.0.0.1", port=port, debug=False)
+    app.run(host=host, port=port, debug=False)

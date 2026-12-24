@@ -1,0 +1,9 @@
+.git/
+__pycache__/
+*.py[cod]
+uploads/
+outputs/
+.venv/
+venv/
+.env
+*.bat

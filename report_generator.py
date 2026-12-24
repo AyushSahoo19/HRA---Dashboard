@@ -77,9 +77,21 @@ _HTTP_SESSION.headers.update({
 # ─────────────────────────────────────────────────────────────────────────────
 def _load_font(size: int, bold: bool = False):
     candidates = (
-        ["C:/Windows/Fonts/calibrib.ttf", "C:/Windows/Fonts/arialbd.ttf", "C:/Windows/Fonts/segoeuib.ttf"]
+        [
+            "C:/Windows/Fonts/calibrib.ttf",
+            "C:/Windows/Fonts/arialbd.ttf",
+            "C:/Windows/Fonts/segoeuib.ttf",
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+            "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+        ]
         if bold else
-        ["C:/Windows/Fonts/calibri.ttf", "C:/Windows/Fonts/arial.ttf", "C:/Windows/Fonts/segoeui.ttf"]
+        [
+            "C:/Windows/Fonts/calibri.ttf",
+            "C:/Windows/Fonts/arial.ttf",
+            "C:/Windows/Fonts/segoeui.ttf",
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+            "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+        ]
     )
     for fp in candidates:
         if os.path.isfile(fp):
