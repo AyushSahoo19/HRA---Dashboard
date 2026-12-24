@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HRG — Haul Road Gradient Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=5" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop hidden" aria-hidden="true"></div>
+
+    <!-- Fixed Left Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Sidebar Navigation">
+      <div class="sidebar-top">
+        <a href="#overview" class="brand" data-nav="overview" aria-label="HRG Home">
+          <span class="brand-ring" aria-hidden="true"></span>
+          <span class="brand-name">HRG</span>
+        </a>
+        <button id="sidebarCloseBtn" class="icon-btn mobile-only" type="button" aria-label="Close menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <!-- Active Primary Group -->
+        <div class="nav-group">
+          <button type="button" class="nav-pill-primary is-active" data-nav="overview">
+            <span class="nav-pill-left">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+                <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+                <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+                <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+              </svg>
+              <span>Dashboard</span>
+            </span>
+            <svg class="nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>
+          </button>
+
+          <div class="nav-sublist">
+            <button type="button" class="nav-subitem is-active" data-nav="overview">
+              <span>Overview</span>
+              <span id="navBadgeTotal" class="count-pill count-pill-light">—</span>
+            </button>
+            <button type="button" class="nav-subitem" data-nav="segments">
+              <span>Red Segments</span>
+              <span id="navBadgeRed" class="count-pill count-pill-dark">0</span>
+            </button>
+            <button type="button" class="nav-subitem" data-nav="routemap">
+              <span>Route Map</span>
+            </button>
+            <button type="button" class="nav-subitem" data-nav="exports">
+              <span>Exports</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="nav-divider" aria-hidden="true"></div>
+
+        <!-- Secondary Nav Items -->
+        <div class="nav-secondary">
+          <button type="button" class="nav-item" data-nav="upload">
+            <span class="nav-item-left">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+              <span>Upload Data</span>
+            </span>
+            <svg class="nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+
+          <button type="button" class="nav-item" data-nav="converter">
+            <span class="nav-item-left">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+              </svg>
+              <span>Gradient Converter</span>
+            </span>
+            <svg class="nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Bottom Compact Tip Card -->
+      <div class="sidebar-tip">
+        <div class="tip-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="16" x2="12" y2="12"/>
+            <line x1="12" y1="8" x2="12.01" y2="8"/>
+          </svg>
+        </div>
+        <p class="tip-text">Upload <code>.csv</code> or <code>.xlsx</code> telemetry to auto-generate KML &amp; CSV.</p>
+        <button type="button" class="tip-link" data-action="open-upload">
+          <span>Upload file</span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Canvas -->
+    <div class="main-canvas">
+      <!-- Top Header Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="sidebarOpenBtn" class="icon-btn mobile-only" type="button" aria-label="Open menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <h1 id="pageTitle" class="page-title">Dashboard</h1>
+          <span id="headerDatePill" class="header-date-pill hidden">—</span>
+        </div>
+
+        <div class="topbar-right">
+          <div class="search-box">
+            <input id="globalSearch" type="search" placeholder="search..." aria-label="Search Steep Red segments" />
+          </div>
+          <button id="topUploadBtn" type="button" class="btn-primary-sm">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>Upload File</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Content Container -->
+      <main class="content-area">
+        <!-- ================================================================ -->
+        <!-- VIEW 1: OVERVIEW (Default Dashboard)                             -->
+        <!-- ================================================================ -->
+        <section id="view-overview" class="view-pane is-active" aria-label="Dashboard Overview">
+          <!-- 1. Unified 5-Column KPI Metric Strip -->
+          <div class="kpi-strip card" aria-label="Key Metrics">
+            <div class="kpi-cell">
+              <div class="kpi-head">
+                <span class="sq-dot dot-coral" aria-hidden="true"></span>
+                <span class="kpi-label">Steep Red (&ge;<span id="kpiMinLen">24</span>m)</span>
+              </div>
+              <div id="kpiRedCount" class="kpi-val">—</div>
+              <div class="kpi-foot">
+                <span id="kpiRedPill" class="pill pill-red">&gt; 1:10</span>
+              </div>
+            </div>
+
+            <div class="kpi-cell">
+              <div class="kpi-head">
+                <span class="sq-dot dot-violet" aria-hidden="true"></span>
+                <span class="kpi-label">Red Distance</span>
+              </div>
+              <div id="kpiRedDist" class="kpi-val">—</div>
+              <div class="kpi-foot">
+                <span id="kpiRedDistPill" class="pill pill-neutral">steep run</span>
+              </div>
+            </div>
+
+            <div class="kpi-cell">
+              <div class="kpi-head">
+                <span class="sq-dot dot-mint" aria-hidden="true"></span>
+                <span class="kpi-label">Safe Green</span>
+              </div>
+              <div id="kpiSafePct" class="kpi-val">—</div>
+              <div class="kpi-foot">
+                <span id="kpiSafePill" class="pill pill-green">&uarr; &lt; 1:16</span>
+              </div>
+            </div>
+
+            <div class="kpi-cell">
+              <div class="kpi-head">
+                <span class="sq-dot dot-azure" aria-hidden="true"></span>
+                <span class="kpi-label">GPS Points</span>
+              </div>
+              <div id="kpiPoints" class="kpi-val">—</div>
+              <div class="kpi-foot">
+                <span id="kpiShiftPill" class="pill pill-blue">Shift —</span>
+              </div>
+            </div>
+
+            <div class="kpi-cell">
+              <div class="kpi-head">
+                <span class="sq-dot dot-purple" aria-hidden="true"></span>
+                <span class="kpi-label">Steepest Grade</span>
+              </div>
+              <div id="kpiSteepest" class="kpi-val">—</div>
+              <div class="kpi-foot">
+                <span id="kpiSteepestDeg" class="pill pill-red">—</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Compact Upload Bar / Collapsible Dropzone -->
+          <div id="uploadCard" class="card upload-card">
+            <!-- Expanded Dropzone State -->
+            <div id="uploadExpanded" class="upload-expanded">
+              <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="Drop CSV or Excel telemetry file or click to browse">
+                <input id="fileInput" type="file" accept=".csv,.xlsx,.xls" hidden />
+                <div class="drop-icon" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="17 8 12 3 7 8"/>
+                    <line x1="12" y1="3" x2="12" y2="15"/>
+                  </svg>
+                </div>
+                <div class="drop-copy">
+                  <span class="drop-main">Drop <strong>.csv</strong> or <strong>.xlsx</strong> telemetry, or <span class="link-blue">browse</span></span>
+                  <span id="selectedFileLabel" class="drop-sub">No file selected</span>
+                </div>
+              </div>
+
+              <div class="upload-controls">
+                <label class="min-len-pill" for="minLengthInput">
+                  <span>Min Length (m)</span>
+                  <input id="minLengthInput" type="number" min="1" max="1000" step="1" value="24" />
+                </label>
+                <button id="runBtn" type="button" class="btn-primary" disabled>
+                  <span id="runSpinner" class="spinner hidden" aria-hidden="true"></span>
+                  <span id="runBtnText">Run Analysis</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Collapsed 1-Line Status Bar (Shown After Analysis) -->
+            <div id="uploadCollapsed" class="upload-collapsed hidden">
+              <div class="status-left">
+                <span class="status-dot-ok" aria-hidden="true"></span>
+                <strong id="activeFileName" class="status-filename">—</strong>
+                <span id="activeFileMeta" class="status-meta">—</span>
+              </div>
+              <button id="changeFileBtn" type="button" class="btn-ghost-sm">Change File</button>
+            </div>
+
+            <div id="errorBanner" class="error-banner hidden" role="alert"></div>
+          </div>
+
+          <!-- 3. Main Centerpiece Card: Live Gradient Statistics -->
+          <div class="card chart-card">
+            <div class="card-header">
+              <div class="card-title-group">
+                <h2 class="card-title">Live Gradient Statistics</h2>
+                <span id="chartSubtitle" class="card-sub">Shift gradient profile</span>
+              </div>
+              <div class="card-header-right">
+                <div id="mapControls" class="map-controls">
+                  <select id="mapLayerSelect" class="map-select" aria-label="Google Map layer">
+                    <option value="hybrid" selected>Google Satellite</option>
+                    <option value="satellite">Satellite Only</option>
+                    <option value="terrain">Google Terrain</option>
+                    <option value="roadmap">Google Road</option>
+                  </select>
+                  <select id="kmlFilterSelect" class="map-select" aria-label="KML overlay filter">
+                    <option value="full" selected>Full Color KML</option>
+                    <option value="red24">Steep Red &ge;24m</option>
+                  </select>
+                  <label class="mini-check">
+                    <input id="toggleLabels" type="checkbox" checked />
+                    <span>Pins</span>
+                  </label>
+                  <button id="resetMapFocusBtn" type="button" class="btn-ghost-xs">Fit</button>
+                </div>
+                <div class="seg-control" role="tablist" aria-label="Visualization mode">
+                  <button type="button" class="seg-btn is-active" data-chart-mode="map" role="tab" aria-selected="true">Google Map</button>
+                  <button type="button" class="seg-btn" data-chart-mode="capsule" role="tab" aria-selected="false">Capsule Chart</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Google Map (KML) Stage -->
+            <div id="mapStage" class="canvas-stage map-stage-live">
+              <div id="googleKmlMap" class="google-kml-map" aria-label="Google Map with KML Gradient Overlay"></div>
+              <div id="mapEmptyBadge" class="stage-empty-pill map-empty-overlay">Upload telemetry to plot KML paths on Google Maps</div>
+              <div class="map-legend-overlay" aria-label="KML Gradient Legend">
+                <span><i class="sq-dot dot-mint"></i>&lt; 1:16</span>
+                <span><i class="sq-dot dot-amber"></i>1:16–1:10</span>
+                <span><i class="sq-dot dot-coral"></i>&gt; 1:10 (Red)</span>
+              </div>
+            </div>
+
+            <!-- Capsule Chart Stage -->
+            <div id="capsuleStage" class="canvas-stage hidden">
+              <canvas id="capsuleCanvas" aria-label="Live Gradient Capsule Bar Chart"></canvas>
+              <div id="capsuleTooltip" class="black-tooltip hidden" role="tooltip"></div>
+              <div id="capsuleEmptyBadge" class="stage-empty-pill">Upload telemetry to inspect live shift bars</div>
+            </div>
+          </div>
+
+          <!-- 4. Bottom 2-Column Grid -->
+          <div class="bottom-grid">
+            <!-- Left Card: Gradient Breakdown & Exports -->
+            <div class="card breakdown-card">
+              <div class="card-header">
+                <h2 class="card-title">Gradient Breakdown &amp; Exports</h2>
+                <button type="button" class="link-subtle" data-nav="exports">All files &rsaquo;</button>
+              </div>
+
+              <div class="breakdown-body">
+                <!-- Concentric Radial Ring Visual -->
+                <div class="ring-panel">
+                  <canvas id="ringCanvas" width="168" height="168" aria-label="Concentric Gradient Proportions"></canvas>
+                  <div class="ring-legend">
+                    <div class="ring-leg-row">
+                      <span class="leg-dot dot-mint"></span>
+                      <span class="leg-name">Green</span>
+                      <strong id="ringPctGreen" class="leg-val">—</strong>
+                    </div>
+                    <div class="ring-leg-row">
+                      <span class="leg-dot dot-amber"></span>
+                      <span class="leg-name">Yellow</span>
+                      <strong id="ringPctYellow" class="leg-val">—</strong>
+                    </div>
+                    <div class="ring-leg-row">
+                      <span class="leg-dot dot-coral"></span>
+                      <span class="leg-name">Red</span>
+                      <strong id="ringPctRed" class="leg-val">—</strong>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 3 Primary Output Downloads -->
+                <div class="export-list">
+                  <div class="export-row">
+                    <div class="export-info">
+                      <span class="ext-tag tag-csv">CSV</span>
+                      <span id="nameCsv" class="export-name">Steep Red Segments(date).csv</span>
+                    </div>
+                    <a id="dlCsv" class="btn-dl is-disabled" href="#" download aria-disabled="true">Download</a>
+                  </div>
+
+                  <div class="export-row export-row-primary">
+                    <div class="export-info">
+                      <span class="ext-tag tag-kml-red">KML</span>
+                      <span id="nameMarkedKml" class="export-name">Steep Red Segments Marked(date).kml</span>
+                    </div>
+                    <a id="dlMarkedKml" class="btn-dl btn-dl-primary is-disabled" href="#" download aria-disabled="true">Download</a>
+                  </div>
+
+                  <div class="export-row">
+                    <div class="export-info">
+                      <span class="ext-tag tag-kml">KML</span>
+                      <span id="nameCodedKml" class="export-name">Segment Paths Color Coded(date).kml</span>
+                    </div>
+                    <a id="dlCodedKml" class="btn-dl is-disabled" href="#" download aria-disabled="true">Download</a>
+                  </div>
+
+                  <div class="export-secondary">
+                    <a id="dlZip" class="btn-ghost-xs is-disabled" href="#" download aria-disabled="true">All 3 (.zip)</a>
+                    <a id="dlXlsx" class="btn-ghost-xs is-disabled" href="#" download aria-disabled="true">Excel (.xlsx)</a>
+                    <button id="genReportBtn" type="button" class="btn-report-xs" disabled>
+                      <span id="genReportSpinner" class="spinner-xs hidden" aria-hidden="true"></span>
+                      <span id="genReportText">Official Report (PPT / PDF)</span>
+                    </button>
+                  </div>
+                  <div id="reportReadyBar" class="report-ready-bar hidden">
+                    <span id="reportSlideBadge" class="report-slide-badge">Ready</span>
+                    <div class="report-dl-links">
+                      <a id="dlPptx" class="btn-report-dl btn-pptx" href="#" download>PPT (.pptx)</a>
+                      <a id="dlPdf" class="btn-report-dl btn-pdf" href="#" download>PDF (.pdf)</a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Card: Steep Red Segments (Audience-style horizontal bars) -->
+            <div class="card audience-card">
+              <div class="card-header">
+                <h2 class="card-title">Steep Red Segments</h2>
+                <button type="button" class="link-blue-sm" data-nav="segments">View full table &rsaquo;</button>
+              </div>
+
+              <div id="segmentBarsList" class="segment-bars-list">
+                <div class="empty-inline">No Steep Red segments loaded yet.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- VIEW 2: RED SEGMENTS (Full Sortable Table)                       -->
+        <!-- ================================================================ -->
+        <section id="view-segments" class="view-pane" aria-label="Steep Red Segments Table">
+          <div class="card table-card">
+            <div class="card-header">
+              <div class="card-title-group">
+                <h2 class="card-title">Steep Red Segments</h2>
+                <span id="tableCountChip" class="pill pill-neutral">0 segments</span>
+              </div>
+              <button type="button" class="link-blue-sm" data-nav="routemap">Inspect on Map &rsaquo;</button>
+            </div>
+
+            <div class="table-wrap">
+              <table id="segmentsTable">
+                <thead>
+                  <tr>
+                    <th class="sortable" data-sort="sno">S.No. <span class="sort-ind"></span></th>
+                    <th>Interval</th>
+                    <th class="sortable" data-sort="distance">Distance (m) <span class="sort-ind"></span></th>
+                    <th class="sortable" data-sort="ratio">Ratio <span class="sort-ind"></span></th>
+                    <th class="sortable" data-sort="degree">Deg (&deg;) <span class="sort-ind"></span></th>
+                    <th class="sortable" data-sort="percent">Grade (%) <span class="sort-ind"></span></th>
+                    <th>Time Window</th>
+                    <th>Start (Lat, Lon)</th>
+                    <th>End (Lat, Lon)</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="segmentsTbody"></tbody>
+              </table>
+              <div id="emptyTableMsg" class="empty-inline">Upload a telemetry file to list Steep Red (&ge; 24 m) segments.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- VIEW 3: EXPORTS STUDIO                                           -->
+        <!-- ================================================================ -->
+        <section id="view-exports" class="view-pane" aria-label="Exports Studio">
+          <div class="exports-grid">
+            <article class="card export-studio-card">
+              <span class="ext-tag tag-csv">CSV REPORT</span>
+              <h3 id="studioNameCsv" class="studio-filename">Steep Red Segments(date).csv</h3>
+              <p class="studio-desc">Tabulated <code>S1 - S2</code> stretches with distance, ratio, degree, and GPS coordinates.</p>
+              <a id="studioDlCsv" class="btn-dl is-disabled" href="#" download aria-disabled="true">Download CSV</a>
+            </article>
+
+            <article class="card export-studio-card is-featured">
+              <span class="ext-tag tag-kml-red">MARKED KML</span>
+              <h3 id="studioNameMarkedKml" class="studio-filename">Steep Red Segments Marked(date).kml</h3>
+              <p class="studio-desc">Color-coded route with numbered <code>S1</code>, <code>S2</code>... endpoint pins for Google Earth.</p>
+              <a id="studioDlMarkedKml" class="btn-dl btn-dl-primary is-disabled" href="#" download aria-disabled="true">Download Marked KML</a>
+            </article>
+
+            <article class="card export-studio-card">
+              <span class="ext-tag tag-kml">COLOR-CODED KML</span>
+              <h3 id="studioNameCodedKml" class="studio-filename">Segment Paths Color Coded(date).kml</h3>
+              <p class="studio-desc">Full Green, Yellow, and Red segmented haul road paths for Google Earth Pro.</p>
+              <a id="studioDlCodedKml" class="btn-dl is-disabled" href="#" download aria-disabled="true">Download Color-Coded KML</a>
+            </article>
+          </div>
+
+          <div class="card export-bundle-bar">
+            <span class="bundle-label">Official Phased Report &amp; Bundles</span>
+            <div class="bundle-actions">
+              <button id="studioGenReportBtn" type="button" class="btn-primary-sm" disabled>
+                Generate Official Report (PPT &amp; PDF)
+              </button>
+              <a id="studioDlPptx" class="btn-report-dl btn-pptx hidden" href="#" download>Download PPT (.pptx)</a>
+              <a id="studioDlPdf" class="btn-report-dl btn-pdf hidden" href="#" download>Download PDF (.pdf)</a>
+              <a id="studioDlZip" class="btn-ghost-sm is-disabled" href="#" download aria-disabled="true">All 3 (.zip)</a>
+              <a id="studioDlXlsx" class="btn-ghost-sm is-disabled" href="#" download aria-disabled="true">Excel (.xlsx)</a>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- VIEW 4: MINIMAL GRADIENT CONVERTER                               -->
+        <!-- ================================================================ -->
+        <section id="view-converter" class="view-pane" aria-label="Gradient Converter">
+          <div class="card converter-card">
+            <div class="card-header">
+              <div class="card-title-group">
+                <h2 class="card-title">Gradient Converter</h2>
+                <span class="card-sub">Degrees &harr; Ratio (1:X) &harr; Grade (%)</span>
+              </div>
+              <span id="convTierPill" class="pill pill-red">Steep Red</span>
+            </div>
+
+            <div class="conv-inputs">
+              <label class="conv-field">
+                <span>Degrees (&deg;)</span>
+                <input id="convDeg" type="number" step="0.01" min="0" max="45" value="7.13" />
+              </label>
+              <label class="conv-field">
+                <span>Ratio (1 : X)</span>
+                <div class="conv-prefix">
+                  <span>1 :</span>
+                  <input id="convRatio" type="number" step="0.1" min="0.5" max="500" value="8.00" />
+                </div>
+              </label>
+              <label class="conv-field">
+                <span>Grade (%)</span>
+                <input id="convPct" type="number" step="0.1" min="0" max="100" value="12.50" />
+              </label>
+            </div>
+
+            <div class="conv-presets">
+              <button type="button" class="preset-pill" data-ratio="20">1:20</button>
+              <button type="button" class="preset-pill" data-ratio="16">1:16</button>
+              <button type="button" class="preset-pill" data-ratio="12">1:12</button>
+              <button type="button" class="preset-pill" data-ratio="10">1:10</button>
+              <button type="button" class="preset-pill" data-ratio="8">1:8</button>
+            </div>
+
+            <div class="conv-thresholds">
+              <span><i class="sq-dot dot-mint"></i> Green &lt; 1:16 (&lt; 3.58&deg;)</span>
+              <span><i class="sq-dot dot-amber"></i> Yellow 1:16–1:10 (3.58&deg;–5.71&deg;)</span>
+              <span><i class="sq-dot dot-coral"></i> Red &gt; 1:10 (&gt; 5.71&deg;)</span>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="{{ url_for('static', filename='script.js') }}?v=5"></script>
+</body>
+</html>
