@@ -9,6 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=5" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='undulations.css') }}?v=2" />
 </head>
 <body>
   <div class="app-shell">
@@ -27,65 +28,138 @@
         </button>
       </div>
 
-      <nav class="sidebar-nav">
-        <!-- Active Primary Group -->
-        <div class="nav-group">
-          <button type="button" class="nav-pill-primary is-active" data-nav="overview">
-            <span class="nav-pill-left">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="3" y="3" width="7" height="7" rx="1.5"/>
-                <rect x="14" y="3" width="7" height="7" rx="1.5"/>
-                <rect x="3" y="14" width="7" height="7" rx="1.5"/>
-                <rect x="14" y="14" width="7" height="7" rx="1.5"/>
-              </svg>
-              <span>Dashboard</span>
-            </span>
-            <svg class="nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>
-          </button>
+      <!-- Analysis Suite Mode Toggle (Gradient | Undulations) -->
+      <div class="und-mode-toggle" role="tablist" aria-label="Analysis Suite Switcher">
+        <button id="modeBtnGradient" type="button" class="und-mode-btn is-active" data-suite="gradient" role="tab" aria-selected="true">Gradient</button>
+        <button id="modeBtnUndulations" type="button" class="und-mode-btn" data-suite="undulations" role="tab" aria-selected="false">Undulations</button>
+      </div>
 
-          <div class="nav-sublist">
-            <button type="button" class="nav-subitem is-active" data-nav="overview">
-              <span>Overview</span>
-              <span id="navBadgeTotal" class="count-pill count-pill-light">—</span>
+      <nav class="sidebar-nav">
+        <!-- GRADIENT ANALYSIS NAVIGATION GROUP (Unchanged) -->
+        <div id="navGroupGradient">
+          <!-- Active Primary Group -->
+          <div class="nav-group">
+            <button type="button" class="nav-pill-primary is-active" data-nav="overview">
+              <span class="nav-pill-left">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+                  <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+                  <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+                  <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+                </svg>
+                <span>Dashboard</span>
+              </span>
+              <svg class="nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>
             </button>
-            <button type="button" class="nav-subitem" data-nav="segments">
-              <span>Red Segments</span>
-              <span id="navBadgeRed" class="count-pill count-pill-dark">0</span>
+
+            <div class="nav-sublist">
+              <button type="button" class="nav-subitem is-active" data-nav="overview">
+                <span>Overview</span>
+                <span id="navBadgeTotal" class="count-pill count-pill-light">—</span>
+              </button>
+              <button type="button" class="nav-subitem" data-nav="segments">
+                <span>Red Segments</span>
+                <span id="navBadgeRed" class="count-pill count-pill-dark">0</span>
+              </button>
+              <button type="button" class="nav-subitem" data-nav="routemap">
+                <span>Route Map</span>
+              </button>
+              <button type="button" class="nav-subitem" data-nav="exports">
+                <span>Exports</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="nav-divider" aria-hidden="true"></div>
+
+          <!-- Secondary Nav Items -->
+          <div class="nav-secondary">
+            <button type="button" class="nav-item" data-nav="upload">
+              <span class="nav-item-left">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="17 8 12 3 7 8"/>
+                  <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+                <span>Upload Data</span>
+              </span>
+              <svg class="nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
             </button>
-            <button type="button" class="nav-subitem" data-nav="routemap">
-              <span>Route Map</span>
-            </button>
-            <button type="button" class="nav-subitem" data-nav="exports">
-              <span>Exports</span>
+
+            <button type="button" class="nav-item" data-nav="converter">
+              <span class="nav-item-left">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                </svg>
+                <span>Gradient Converter</span>
+              </span>
+              <svg class="nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
             </button>
           </div>
         </div>
 
-        <div class="nav-divider" aria-hidden="true"></div>
+        <!-- UNDULATIONS ANALYSIS NAVIGATION GROUP (Dedicated Separate Suite) -->
+        <div id="navGroupUndulations" class="hidden">
+          <div class="nav-group">
+            <button type="button" class="nav-pill-primary is-active" data-und-nav="und-overview">
+              <span class="nav-pill-left">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2 12c2-4 4-4 6 0s4 4 6 0 4-4 6 0"/>
+                  <path d="M2 18c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/>
+                </svg>
+                <span>Undulations</span>
+              </span>
+              <svg class="nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>
+            </button>
 
-        <!-- Secondary Nav Items -->
-        <div class="nav-secondary">
-          <button type="button" class="nav-item" data-nav="upload">
-            <span class="nav-item-left">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                <polyline points="17 8 12 3 7 8"/>
-                <line x1="12" y1="3" x2="12" y2="15"/>
-              </svg>
-              <span>Upload Data</span>
-            </span>
-            <svg class="nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
-          </button>
+            <div class="nav-sublist">
+              <button type="button" class="nav-subitem is-active" data-und-nav="und-overview">
+                <span>Overview</span>
+                <span id="undNavBadgeBands" class="count-pill count-pill-light">—</span>
+              </button>
+              <button type="button" class="nav-subitem" data-und-nav="und-hotspots">
+                <span>Hotspots</span>
+                <span id="undNavBadgeSpots" class="count-pill count-pill-dark">0</span>
+              </button>
+              <button type="button" class="nav-subitem" data-und-nav="und-map">
+                <span>Map View</span>
+              </button>
+              <button type="button" class="nav-subitem" data-und-nav="und-exports">
+                <span>Exports</span>
+              </button>
+            </div>
+          </div>
 
-          <button type="button" class="nav-item" data-nav="converter">
-            <span class="nav-item-left">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
-              </svg>
-              <span>Gradient Converter</span>
-            </span>
-            <svg class="nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
-          </button>
+          <div class="nav-divider" aria-hidden="true"></div>
+
+          <div class="nav-secondary">
+            <button type="button" class="nav-item" data-und-nav="und-upload">
+              <span class="nav-item-left">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="17 8 12 3 7 8"/>
+                  <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+                <span>Upload Data</span>
+              </span>
+              <svg class="nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+
+            <button type="button" class="nav-item" data-und-nav="und-calc">
+              <span class="nav-item-left">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="4" y="2" width="16" height="20" rx="2"/>
+                  <line x1="8" y1="6" x2="16" y2="6"/>
+                  <line x1="8" y1="11" x2="10" y2="11"/>
+                  <line x1="14" y1="11" x2="16" y2="11"/>
+                  <line x1="8" y1="15" x2="10" y2="15"/>
+                  <line x1="14" y1="15" x2="16" y2="15"/>
+                </svg>
+                <span>Rack &amp; Bias Calc</span>
+              </span>
+              <svg class="nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
         </div>
       </nav>
 
@@ -502,11 +576,392 @@
             </div>
           </div>
         </section>
+
+        <!-- ================================================================ -->
+        <!-- UNDULATIONS SUITE VIEW 1: FULL-PHASED UNDULATIONS OVERVIEW       -->
+        <!-- ================================================================ -->
+        <section id="view-und-overview" class="view-pane" aria-label="Undulations Overview">
+          <div class="und-stack">
+            <!-- 1. Unified 5-Column KPI Bar -->
+            <div class="kpi-strip">
+              <div class="kpi-cell">
+                <div class="kpi-head"><span class="sq-dot dot-azure"></span><span>Total Rows</span></div>
+                <div id="undKpiRows" class="kpi-num">—</div>
+              </div>
+              <div class="kpi-cell">
+                <div class="kpi-head"><span class="sq-dot dot-mint"></span><span>Valid GPS Points</span></div>
+                <div id="undKpiGps" class="kpi-num">—</div>
+              </div>
+              <div class="kpi-cell">
+                <div class="kpi-head"><span class="sq-dot dot-coral"></span><span>Max |Rack|</span></div>
+                <div id="undKpiRack" class="kpi-num">—</div>
+              </div>
+              <div class="kpi-cell">
+                <div class="kpi-head"><span class="sq-dot dot-violet"></span><span>Max |Bias|</span></div>
+                <div id="undKpiBias" class="kpi-num">—</div>
+              </div>
+              <div class="kpi-cell">
+                <div class="kpi-head"><span class="sq-dot dot-amber"></span><span>Session Splits</span></div>
+                <div id="undKpiSplits" class="kpi-num">—</div>
+              </div>
+            </div>
+
+            <!-- 2. Collapsible Upload Card -->
+            <div class="card">
+              <div id="undUploadExpanded">
+                <div class="und-upload-grid">
+                  <div id="undDropZone" class="und-dropzone" tabindex="0" role="button" aria-label="Upload telemetry CSV or Excel file">
+                    <input id="undFileInput" type="file" accept=".csv,.xlsx,.xlsm,.xls" hidden />
+                    <div class="und-drop-icon" aria-hidden="true">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="17 8 12 3 7 8"/>
+                        <line x1="12" y1="3" x2="12" y2="15"/>
+                      </svg>
+                    </div>
+                    <div>
+                      <div id="undFileLabel" class="und-drop-title">Drop .csv, .xlsx, .xlsm, or .xls telemetry file here</div>
+                      <div class="und-drop-sub">Auto-computes Rack &amp; Bias if missing &bull; 30s session split &bull; 5-decimal deduplication</div>
+                    </div>
+                  </div>
+
+                  <div class="und-controls-row">
+                    <label class="und-input-pill" for="undDatasetLabel">
+                      <span>Label</span>
+                      <input id="undDatasetLabel" type="text" placeholder="Auto" />
+                    </label>
+                    <label class="und-input-pill" for="undPresetSelect">
+                      <span>Bands</span>
+                      <select id="undPresetSelect">
+                        <option value="official" selected>Official (14, 14.5, 16.1, 17.5, 18.9)</option>
+                        <option value="integer_bands">Integer (14, 16, 17, 18)</option>
+                      </select>
+                    </label>
+                    <button id="undRunBtn" type="button" class="btn-primary" disabled>
+                      <span id="undRunSpinner" class="spinner hidden" aria-hidden="true"></span>
+                      <span id="undRunText">Run Undulations Analysis</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div id="undUploadCollapsed" class="upload-collapsed hidden">
+                <div class="status-left">
+                  <span class="status-dot-ok" aria-hidden="true"></span>
+                  <strong id="undActiveFileName" class="status-filename">—</strong>
+                  <span id="undDatasetTag" class="status-meta">—</span>
+                </div>
+                <button id="undChangeFileBtn" type="button" class="btn-ghost-sm">Change File</button>
+              </div>
+
+              <div id="undErrorBanner" class="error-banner hidden" role="alert"></div>
+            </div>
+
+            <!-- 3. Main Centerpiece Card: Live Undulations Statistics (Google Map | Severity Chart) -->
+            <div class="card chart-card">
+              <div class="card-header">
+                <div class="card-title-group">
+                  <h2 class="card-title">Live Undulations Statistics</h2>
+                  <span id="undChartSubtitle" class="card-sub">Google Satellite KML &amp; Rack/Bias hotspots</span>
+                </div>
+                <div class="card-header-right">
+                  <div id="undMapControls" class="map-controls">
+                    <select id="undMapRangeSelect" class="map-select" aria-label="Active threshold band">
+                      <option value="">Threshold...</option>
+                    </select>
+                    <select id="undMapMetricSelect" class="map-select" aria-label="Undulation metric">
+                      <option value="rack" selected>Rack (R)</option>
+                      <option value="bias">Bias (B)</option>
+                      <option value="both">Both (R &amp; B)</option>
+                    </select>
+                    <select id="undMapLayerSelect" class="map-select" aria-label="Google Map layer">
+                      <option value="hybrid" selected>Google Satellite</option>
+                      <option value="satellite">Satellite Only</option>
+                      <option value="terrain">Terrain</option>
+                      <option value="roadmap">Road Map</option>
+                    </select>
+                    <button id="undMapFitBtn" type="button" class="btn-ghost-xs">Fit</button>
+                  </div>
+                  <div class="seg-control" role="tablist" aria-label="Undulations visual mode">
+                    <button type="button" class="und-seg-btn is-active" data-und-chart="map" role="tab" aria-selected="true">Google Map</button>
+                    <button type="button" class="und-seg-btn" data-und-chart="bars" role="tab" aria-selected="false">Severity Chart</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Google Map Stage -->
+              <div id="undMapStage" class="canvas-stage map-stage-live">
+                <div id="undGoogleMap" class="google-kml-map" aria-label="Google Satellite Undulations Map"></div>
+                <div id="undMapEmptyBadge" class="stage-empty-pill map-empty-overlay">Upload telemetry to plot Rack &amp; Bias KML on Google Maps</div>
+                <div class="map-legend-overlay" aria-label="Undulations Legend">
+                  <span><i class="sq-dot dot-coral" style="border-radius:50%;"></i>Red Dot: High-Pressure Rack / Bias Location (&gt; Threshold)</span>
+                </div>
+              </div>
+
+              <!-- Severity Capsule Bar Chart Stage -->
+              <div id="undBarsStage" class="canvas-stage hidden">
+                <canvas id="undSeverityCanvas" aria-label="Undulations Multi-Threshold Severity Chart"></canvas>
+                <div id="undBarsTooltip" class="black-tooltip hidden" role="tooltip"></div>
+                <div id="undBarsEmptyBadge" class="stage-empty-pill">Upload telemetry to inspect Rack &amp; Bias counts across kPa tiers</div>
+              </div>
+            </div>
+
+            <!-- 4. Bottom 2-Column Grid (Mirroring Gradient Overview) -->
+            <div class="bottom-grid">
+              <!-- Left Card: Quick Exports & Official Report -->
+              <div class="card breakdown-card">
+                <div class="card-header">
+                  <h2 class="card-title">Quick Exports &amp; Report</h2>
+                  <button type="button" class="link-subtle" data-und-nav="und-exports">All ranges &rsaquo;</button>
+                </div>
+
+                <div class="und-stat-mini-row">
+                  <div class="und-stat-mini">
+                    <span>Rack Spots</span>
+                    <strong id="undRangeRackCount">—</strong>
+                  </div>
+                  <div class="und-stat-mini">
+                    <span>Bias Spots</span>
+                    <strong id="undRangeBiasCount">—</strong>
+                  </div>
+                  <div class="und-stat-mini">
+                    <span>Dedup Removed</span>
+                    <strong id="undRangeRemoved">—</strong>
+                  </div>
+                </div>
+
+                <div class="export-list">
+                  <div class="export-row export-row-primary">
+                    <div class="export-info">
+                      <span class="ext-tag tag-kml-red">KML</span>
+                      <span id="undOvRackKmlName" class="export-name">Rack_16_1.kml</span>
+                    </div>
+                    <a id="undOvDlRackKml" class="btn-dl btn-dl-primary is-disabled" href="#" download aria-disabled="true">Download</a>
+                  </div>
+
+                  <div class="export-row">
+                    <div class="export-info">
+                      <span class="ext-tag tag-kml">KML</span>
+                      <span id="undOvBiasKmlName" class="export-name">Bias_16_1.kml</span>
+                    </div>
+                    <a id="undOvDlBiasKml" class="btn-dl is-disabled" href="#" download aria-disabled="true">Download</a>
+                  </div>
+
+                  <div class="export-row">
+                    <div class="export-info">
+                      <span class="ext-tag tag-csv">CSV</span>
+                      <span id="undOvRackCsvName" class="export-name">Rack_High_Pressure.csv</span>
+                    </div>
+                    <a id="undOvDlRackCsv" class="btn-dl is-disabled" href="#" download aria-disabled="true">Download</a>
+                  </div>
+
+                  <div class="export-row">
+                    <div class="export-info">
+                      <span class="ext-tag tag-csv">CSV</span>
+                      <span id="undOvBiasCsvName" class="export-name">Bias_High_Pressure.csv</span>
+                    </div>
+                    <a id="undOvDlBiasCsv" class="btn-dl is-disabled" href="#" download aria-disabled="true">Download</a>
+                  </div>
+
+                  <div class="export-secondary">
+                    <a id="undDlAllZip" class="btn-ghost-xs is-disabled" href="#" download aria-disabled="true">All Outputs (.zip)</a>
+                    <a id="undDlProcessedCsv" class="btn-ghost-xs is-disabled" href="#" download aria-disabled="true">Processed CSV</a>
+                    <button id="undGenReportBtn" type="button" class="btn-report-xs" disabled>
+                      <span id="undGenReportSpinner" class="spinner-xs hidden" aria-hidden="true"></span>
+                      <span id="undGenReportText">Official Report (PPT / PDF)</span>
+                    </button>
+                  </div>
+
+                  <div id="undReportReadyBar" class="report-ready-bar hidden">
+                    <span id="undReportSlideBadge" class="report-slide-badge">Report Ready</span>
+                    <div class="report-dl-links">
+                      <a id="undDlPptx" class="btn-report-dl btn-pptx" href="#" download>PPT (.pptx)</a>
+                      <a id="undDlPdf" class="btn-report-dl btn-pdf" href="#" download>PDF (.pdf)</a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right Card: Top High-Pressure Spots (Audience-style horizontal bars) -->
+              <div class="card audience-card">
+                <div class="card-header">
+                  <h2 class="card-title">Top Undulation Hotspots</h2>
+                  <button type="button" class="link-subtle" data-und-nav="und-hotspots">View full table &rsaquo;</button>
+                </div>
+                <div id="undHotspotBars" class="seg-bars-list">
+                  <div class="empty-inline">Upload telemetry to rank top Rack &amp; Bias pressure peaks.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- UNDULATIONS SUITE VIEW 2: HOTSPOTS COORDINATE TABLES             -->
+        <!-- ================================================================ -->
+        <section id="view-und-hotspots" class="view-pane" aria-label="Undulation Hotspots Tables">
+          <div class="und-stack">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title-group">
+                  <h2 id="undRangeTitle" class="card-title">High-Pressure Undulation Coordinates</h2>
+                  <span class="card-sub">Deduplicated at 5-decimal (~1 m) GPS precision &bull; Click any row to locate on Google Map</span>
+                </div>
+                <input id="undTableSearch" type="search" class="map-select" style="min-width:190px;padding:7px 11px;" placeholder="Filter R1, B2, kPa..." />
+              </div>
+              <div id="undRangeTabs" class="und-range-tabs" role="tablist" aria-label="Undulation threshold ranges"></div>
+            </div>
+
+            <div class="und-tables-grid">
+              <div class="card">
+                <div class="card-header">
+                  <h2 class="card-title">Rack High-Pressure Coordinates</h2>
+                </div>
+                <div class="und-table-scroll">
+                  <table class="und-table">
+                    <thead>
+                      <tr><th>Point</th><th>Rack (kPa)</th><th>Latitude</th><th>Longitude</th><th></th></tr>
+                    </thead>
+                    <tbody id="undRackTbody">
+                      <tr><td colspan="5" style="color:#8B95A5;padding:18px;">Upload telemetry in Undulations Overview first.</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <h2 class="card-title">Bias High-Pressure Coordinates</h2>
+                </div>
+                <div class="und-table-scroll">
+                  <table class="und-table">
+                    <thead>
+                      <tr><th>Point</th><th>Bias (kPa)</th><th>Latitude</th><th>Longitude</th><th></th></tr>
+                    </thead>
+                    <tbody id="undBiasTbody">
+                      <tr><td colspan="5" style="color:#8B95A5;padding:18px;">Upload telemetry in Undulations Overview first.</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- UNDULATIONS SUITE VIEW 3: EXPORTS STUDIO                         -->
+        <!-- ================================================================ -->
+        <section id="view-und-exports" class="view-pane" aria-label="Undulations Exports Studio">
+          <div class="und-stack">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title-group">
+                  <h2 class="card-title">Per-Range Undulations Downloads</h2>
+                  <span class="card-sub">Select a kPa severity band to download its KML, CSV, or ZIP bundle</span>
+                </div>
+              </div>
+              <div id="undExportTabs" class="und-range-tabs"></div>
+            </div>
+
+            <div class="exports-grid">
+              <article class="card export-studio-card is-featured">
+                <span class="ext-tag tag-kml-red">RACK KML</span>
+                <h3 id="undExpRackKmlName" class="studio-filename">Rack_16_1.kml</h3>
+                <p class="studio-desc">Color-coded Rack suspension pressure track with deduplicated <code>R1..Rn</code> markers.</p>
+                <a id="undDlRackKml" class="btn-dl btn-dl-primary is-disabled" href="#" download aria-disabled="true">Download Rack KML</a>
+              </article>
+
+              <article class="card export-studio-card is-featured">
+                <span class="ext-tag tag-kml">BIAS KML</span>
+                <h3 id="undExpBiasKmlName" class="studio-filename">Bias_16_1.kml</h3>
+                <p class="studio-desc">Color-coded Bias lateral load track with deduplicated <code>B1..Bn</code> markers.</p>
+                <a id="undDlBiasKml" class="btn-dl btn-dl-primary is-disabled" href="#" download aria-disabled="true">Download Bias KML</a>
+              </article>
+
+              <article class="card export-studio-card">
+                <span class="ext-tag tag-csv">HIGH-PRESSURE CSVs</span>
+                <h3 class="studio-filename">Rack &amp; Bias CSVs + Range ZIP</h3>
+                <p class="studio-desc">Deduplicated 5-decimal coordinate tables for the selected threshold range.</p>
+                <div class="und-controls-row" style="margin-top:8px;">
+                  <a id="undDlRackCsv" class="btn-dl is-disabled" href="#" download aria-disabled="true">Rack CSV</a>
+                  <a id="undDlBiasCsv" class="btn-dl is-disabled" href="#" download aria-disabled="true">Bias CSV</a>
+                  <a id="undDlRangeZip" class="btn-dl is-disabled" href="#" download aria-disabled="true">Range ZIP</a>
+                </div>
+              </article>
+            </div>
+
+            <div class="card export-bundle-bar">
+              <span class="bundle-label">Full Archive &amp; Official Phased Report</span>
+              <div class="bundle-actions">
+                <button id="undStudioGenReportBtn" type="button" class="btn-primary-sm" disabled>Generate Official Report (PPT &amp; PDF)</button>
+                <a id="undStudioDlPptx" class="btn-report-dl btn-pptx hidden" href="#" download>Download PPT (.pptx)</a>
+                <a id="undStudioDlPdf" class="btn-report-dl btn-pdf hidden" href="#" download>Download PDF (.pdf)</a>
+                <a id="undStudioAllZip" class="btn-ghost-sm is-disabled" href="#" download aria-disabled="true">Download All (.zip)</a>
+                <a id="undStudioProcCsv" class="btn-ghost-sm is-disabled" href="#" download aria-disabled="true">Processed CSV</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- UNDULATIONS SUITE VIEW 4: RACK & BIAS PRESSURE CALCULATOR        -->
+        <!-- ================================================================ -->
+        <section id="view-und-calc" class="view-pane" aria-label="Rack and Bias Calculator">
+          <div class="card converter-card">
+            <div class="card-header">
+              <div class="card-title-group">
+                <h2 class="card-title">Suspension Pressure Rack &amp; Bias Calculator</h2>
+                <span class="card-sub">Komnet 4-cylinder formula &bull; <code>Rack = ((FR+RL)-(FL+RR))/10</code> &bull; <code>Bias = ((FR+RR)-(FL+RL))/10</code></span>
+              </div>
+              <span id="undCalcSeverityPill" class="delta-pill delta-coral">High (&gt; 16.1 kPa)</span>
+            </div>
+
+            <div class="und-calc-grid">
+              <label class="conv-field" for="calcFR">
+                <span>Front Right — FR</span>
+                <input id="calcFR" type="number" step="1" value="320" />
+              </label>
+              <label class="conv-field" for="calcFL">
+                <span>Front Left — FL</span>
+                <input id="calcFL" type="number" step="1" value="210" />
+              </label>
+              <label class="conv-field" for="calcRR">
+                <span>Rear Right — RR</span>
+                <input id="calcRR" type="number" step="1" value="190" />
+              </label>
+              <label class="conv-field" for="calcRL">
+                <span>Rear Left — RL</span>
+                <input id="calcRL" type="number" step="1" value="250" />
+              </label>
+            </div>
+
+            <div class="und-calc-results">
+              <div class="und-calc-box">
+                <span>Computed Rack</span>
+                <strong id="calcRackOut">+17.00 kPa</strong>
+                <span id="calcRackBadge" class="delta-pill delta-coral">High (&gt; 16.1)</span>
+              </div>
+              <div class="und-calc-box">
+                <span>Computed Bias</span>
+                <strong id="calcBiasOut">+5.00 kPa</strong>
+                <span id="calcBiasBadge" class="delta-pill delta-mint">Normal (&lt; 12)</span>
+              </div>
+            </div>
+
+            <div class="conv-presets">
+              <button type="button" class="und-calc-preset preset-pill" data-fr="220" data-fl="210" data-rr="215" data-rl="205">Smooth (&lt;12)</button>
+              <button type="button" class="und-calc-preset preset-pill" data-fr="290" data-fl="210" data-rr="205" data-rl="270">Moderate (&gt;14)</button>
+              <button type="button" class="und-calc-preset preset-pill" data-fr="320" data-fl="210" data-rr="190" data-rl="250">High (&gt;16.1)</button>
+              <button type="button" class="und-calc-preset preset-pill" data-fr="360" data-fl="195" data-rr="185" data-rl="215">Critical (&gt;18.9)</button>
+            </div>
+          </div>
+        </section>
       </main>
     </div>
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script src="{{ url_for('static', filename='script.js') }}?v=5"></script>
+  <script src="{{ url_for('static', filename='script.js') }}?v=6"></script>
+  <script src="{{ url_for('static', filename='undulations.js') }}?v=5"></script>
 </body>
 </html>

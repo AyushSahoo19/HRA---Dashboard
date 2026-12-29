@@ -1,0 +1,461 @@
+/* =========================================================================
+   Haul Road Undulations Analysis — Isolated Scoped Styles (.und-*)
+   Matches the existing minimalist dashboard theme without altering any
+   existing Gradient Analysis styles.
+   ========================================================================= */
+
+.und-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.und-upload-grid {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 16px;
+  align-items: center;
+}
+
+@media (max-width: 960px) {
+  .und-upload-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.und-dropzone {
+  border: 1.5px dashed #CBD5E1;
+  border-radius: 12px;
+  background: #F8FAFC;
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.und-dropzone:hover,
+.und-dropzone.is-dragover {
+  border-color: #0A84FF;
+  background: #F0F7FF;
+}
+
+.und-drop-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: #EAF3FF;
+  color: #0A84FF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.und-drop-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #141625;
+}
+
+.und-drop-sub {
+  font-size: 12px;
+  color: #64748B;
+  margin-top: 2px;
+}
+
+.und-controls-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.und-input-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: #F3F6FA;
+  border: 1px solid #E5EAF2;
+  border-radius: 10px;
+  padding: 6px 11px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748B;
+}
+
+.und-input-pill input,
+.und-input-pill select {
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #141625;
+  outline: none;
+}
+
+.und-input-pill input {
+  width: 96px;
+}
+
+.und-top-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  background: #FFFFFF;
+  border: 1px solid #EEF2F7;
+  border-radius: 14px;
+}
+
+.und-action-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.und-range-tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.und-range-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid #E5EAF2;
+  background: #FFFFFF;
+  color: #141625;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.und-range-tab:hover {
+  border-color: #0A84FF;
+}
+
+.und-range-tab.is-active {
+  background: #0A84FF;
+  border-color: #0A84FF;
+  color: #FFFFFF;
+}
+
+.und-range-count {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #F1F5F9;
+  color: #141625;
+}
+
+.und-range-tab.is-active .und-range-count {
+  background: rgba(255, 255, 255, 0.22);
+  color: #FFFFFF;
+}
+
+.und-range-detail-grid {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 18px;
+}
+
+@media (max-width: 1060px) {
+  .und-range-detail-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.und-map-wrap {
+  height: 390px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid #E8EDF4;
+  position: relative;
+}
+
+.und-google-map {
+  width: 100%;
+  height: 100%;
+  background: #EDF1F7;
+  z-index: 1;
+}
+
+.und-dl-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.und-dl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid #E5EAF2;
+  background: #F8FAFC;
+  color: #141625;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: all 0.15s ease;
+}
+
+.und-dl-btn:hover {
+  border-color: #0A84FF;
+  background: #F0F7FF;
+  color: #0A84FF;
+}
+
+.und-dl-btn-primary {
+  background: #0A84FF;
+  border-color: #0A84FF;
+  color: #FFFFFF;
+}
+
+.und-dl-btn-primary:hover {
+  background: #006CE0;
+  color: #FFFFFF;
+}
+
+.und-tables-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+@media (max-width: 1020px) {
+  .und-tables-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.und-table-scroll {
+  max-height: 360px;
+  overflow: auto;
+  border: 1px solid #EEF2F7;
+  border-radius: 10px;
+}
+
+.und-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.und-table thead th {
+  position: sticky;
+  top: 0;
+  background: #F8FAFC;
+  color: #64748B;
+  font-weight: 700;
+  text-align: center;
+  padding: 9px 8px;
+  border-bottom: 1px solid #E5EAF2;
+  white-space: nowrap;
+}
+
+.und-table tbody td {
+  padding: 8px;
+  text-align: center;
+  border-bottom: 1px solid #F1F5F9;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.und-table tbody tr {
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+
+.und-table tbody tr:hover {
+  background: #FEF2F2;
+}
+
+.und-val-red {
+  color: #DC2626;
+  font-weight: 700;
+}
+
+.und-pin-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #DC2626;
+  color: #FFFFFF;
+  font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+  font-size: 9.5px;
+  font-weight: 700;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  transform: translate(-50%, -50%);
+}
+
+.und-pin-chip.is-bias {
+  background: #7C3AED;
+}
+
+.und-stat-mini-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.und-stat-mini {
+  background: #F8FAFC;
+  border: 1px solid #EEF2F7;
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.und-stat-mini span {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: #64748B;
+}
+
+.und-stat-mini strong {
+  display: block;
+  font-size: 17px;
+  font-weight: 800;
+  color: #141625;
+  margin-top: 2px;
+}
+
+
+/* Sidebar Suite Mode Toggle (Gradient | Undulations) */
+.und-mode-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  margin: 0 14px 14px;
+  background: #F1F5F9;
+  border-radius: 12px;
+  border: 1px solid #E5EAF2;
+}
+
+.und-mode-btn {
+  border: none;
+  background: transparent;
+  color: #64748B;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 7px 6px;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.und-mode-btn:hover {
+  color: #141625;
+}
+
+.und-mode-btn.is-active {
+  background: #FFFFFF;
+  color: #0A84FF;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+
+.und-seg-btn {
+  border: none;
+  background: transparent;
+  color: #64748B;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.und-seg-btn.is-active {
+  background: #FFFFFF;
+  color: #141625;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+}
+
+/* Rack & Bias Calculator */
+.und-calc-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+@media (max-width: 780px) {
+  .und-calc-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.und-calc-results {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.und-calc-box {
+  background: #F8FAFC;
+  border: 1px solid #E5EAF2;
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.und-calc-box > span:first-child {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #64748B;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.und-calc-box strong {
+  font-size: 22px;
+  font-weight: 800;
+  color: #141625;
+  font-variant-numeric: tabular-nums;
+}
+
+.und-copy-btn {
+  border: 1px solid #E5EAF2;
+  background: #FFFFFF;
+  color: #64748B;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.und-copy-btn:hover {
+  border-color: #0A84FF;
+  color: #0A84FF;
+}

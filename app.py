@@ -18,6 +18,7 @@ from flask import Flask, render_template, request, jsonify, send_from_directory,
 from werkzeug.utils import secure_filename
 from processor import process_telemetry_file, DEFAULT_MIN_RED_LENGTH_M
 from report_generator import generate_official_reports
+from undulations_module import undulations_bp
 
 BASE_DIR    = os.path.dirname(os.path.abspath(__file__))
 UPLOAD_DIR  = os.path.join(BASE_DIR, "uploads")
@@ -31,6 +32,7 @@ app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 100 * 1024 * 1024  # 100 MB max upload
 app.config["TEMPLATES_AUTO_RELOAD"] = True
 app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 0
+app.register_blueprint(undulations_bp)
 
 
 @app.after_request

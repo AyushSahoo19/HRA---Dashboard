@@ -236,6 +236,7 @@
         drawConcentricRings();
       });
     }
+    window.dispatchEvent(new CustomEvent("hrg:view-changed", { detail: { view: target } }));
   }
 
   function showViewPane(viewKey) {
