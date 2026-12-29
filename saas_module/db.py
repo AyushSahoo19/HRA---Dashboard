@@ -34,6 +34,34 @@ from werkzeug.security import generate_password_hash
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_SQLITE_PATH = os.path.join(BASE_DIR, "saas_local.db")
 
+
+def _load_local_dotenv() -> None:
+    """Load key=value pairs from local .env / .env.local without overwriting real env vars."""
+    for fname in (".env.local", ".env"):
+        env_path = os.path.join(BASE_DIR, fname)
+        if not os.path.isfile(env_path):
+            continue
+        try:
+            with open(env_path, "r", encoding="utf-8") as fh:
+                for raw_line in fh:
+                    line = raw_line.strip()
+                    if not line or line.startswith("#") or "=" not in line:
+                        continue
+                    if line.startswith("export "):
+                        line = line[len("export "):].strip()
+                    key, val = line.split("=", 1)
+                    key = key.strip()
+                    val = val.strip()
+                    if len(val) >= 2 and val[0] == val[-1] and val[0] in ("'", '"'):
+                        val = val[1:-1]
+                    if key:
+                        os.environ.setdefault(key, val)
+        except OSError:
+            pass
+
+
+_load_local_dotenv()
+
 # Configurable Subscription Plans (INR)
 MONTHLY_INR = int(os.environ.get("PLAN_MONTHLY_INR", "449"))
 YEARLY_INR  = int(os.environ.get("PLAN_YEARLY_INR", "3999"))
