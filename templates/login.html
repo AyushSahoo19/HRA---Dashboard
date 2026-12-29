@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In — HRG Haul Road Analytics</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='saas.css') }}?v=1" />
+</head>
+<body class="saas-body">
+  <header class="saas-topbar">
+    <a href="/login" class="saas-brand">
+      <span class="saas-brand-ring"></span>
+      <span>HRG</span>
+    </a>
+    <div class="saas-nav-links">
+      <a href="/signup" class="saas-link">Create Account</a>
+    </div>
+  </header>
+
+  <main class="saas-center">
+    <div class="auth-card">
+      <h1 class="auth-title">Sign In</h1>
+      <p class="auth-sub">Access Haul Road Gradient &amp; Undulations Analytics</p>
+
+      {% if error %}
+      <div class="saas-alert">{{ error }}</div>
+      {% endif %}
+
+      <form method="POST" action="/login">
+        <div class="form-group">
+          <label for="email">Work Email</label>
+          <input id="email" name="email" type="email" value="{{ email }}" placeholder="engineer@mine.com" required autofocus />
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" placeholder="Enter your password" required />
+        </div>
+        <button type="submit" class="saas-btn">Sign In</button>
+      </form>
+
+      <div class="auth-footer">
+        Don't have an account? <a href="/signup">Create one</a>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

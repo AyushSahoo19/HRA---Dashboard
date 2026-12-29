@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Subscription Plans — HRG Haul Road Analytics</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='saas.css') }}?v=1" />
+  {% if not demo_mode %}
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  {% endif %}
+</head>
+<body class="saas-body">
+  <header class="saas-topbar">
+    <a href="/" class="saas-brand">
+      <span class="saas-brand-ring"></span>
+      <span>HRG</span>
+    </a>
+    <div class="saas-nav-links">
+      {% if has_access %}
+      <a href="/" class="saas-link">Back to Dashboard</a>
+      {% endif %}
+      {% if user.role == 'admin' %}
+      <a href="/admin" class="saas-link">Admin Panel</a>
+      {% endif %}
+      <span class="saas-link">{{ user.email }}</span>
+      <a href="/logout" class="saas-link">Logout</a>
+    </div>
+  </header>
+
+  <main class="pricing-wrap">
+    <div class="pricing-header">
+      <h1>Choose Your Subscription Plan</h1>
+      <p>Active subscription required to run Haul Road Gradient &amp; Undulations Analysis and generate official PPTX/PDF reports.</p>
+    </div>
+
+    {% if active_sub %}
+    <div class="saas-alert saas-alert-info" style="text-align:center;">
+      Active <strong>{{ active_sub.plan_type|capitalize }} Plan</strong> valid until <strong>{{ active_sub.expires_at.strftime('%Y-%m-%d') }}</strong>. Purchasing again extends your expiry date.
+    </div>
+    {% endif %}
+
+    {% if demo_mode %}
+    <div class="saas-alert saas-alert-info" style="text-align:center;">
+      <strong>Local Test Mode:</strong> <code>RAZORPAY_KEY_ID</code> is not set yet. Clicking Subscribe simulates instant Razorpay checkout so you can test the full unlock flow locally.
+    </div>
+    {% endif %}
+
+    <div id="billingError" class="saas-alert" style="display:none;text-align:center;"></div>
+
+    <div class="plans-grid">
+      <!-- Monthly Plan -->
+      <div class="plan-card">
+        <span class="plan-badge">{{ plans.monthly.badge }}</span>
+        <h2 class="plan-name">{{ plans.monthly.name }}</h2>
+        <div class="plan-price">
+          <strong>&#8377;{{ "{:,}".format(plans.monthly.price_inr) }}</strong>
+          <span>/ month</span>
+        </div>
+        <p class="plan-note">{{ plans.monthly.savings_note }}</p>
+        <ul class="plan-features">
+          <li>Full Haul Road Gradient Analysis (&ge; 24m Steep Red KML &amp; CSV)</li>
+          <li>Full Haul Road Undulations Analysis (Rack &amp; Bias KML, CSV, ZIP)</li>
+          <li>Interactive Google Satellite KML Map Viewer</li>
+          <li>Official Corporate PPTX &amp; PDF Satellite Reports</li>
+          <li>30 days unlimited access (UPI, Cards, NetBanking)</li>
+        </ul>
+        <button type="button" class="saas-btn saas-btn-outline" data-plan="monthly">
+          Subscribe Monthly (&#8377;{{ "{:,}".format(plans.monthly.price_inr) }})
+        </button>
+      </div>
+
+      <!-- Yearly Plan -->
+      <div class="plan-card is-popular">
+        <span class="plan-badge">{{ plans.yearly.badge }}</span>
+        <h2 class="plan-name">{{ plans.yearly.name }}</h2>
+        <div class="plan-price">
+          <strong>&#8377;{{ "{:,}".format(plans.yearly.price_inr) }}</strong>
+          <span>/ year</span>
+        </div>
+        <p class="plan-note">{{ plans.yearly.savings_note }}</p>
+        <ul class="plan-features">
+          <li>Everything in Monthly Plan for a full 365 days</li>
+          <li>Priority Satellite Tile &amp; Official PPTX/PDF Generation</li>
+          <li>All 5 Official &amp; Integer Undulation Threshold Bands</li>
+          <li>Personal Analysis Run History Saved in Database</li>
+          <li>Best value for continuous mine haul road audits</li>
+        </ul>
+        <button type="button" class="saas-btn" data-plan="yearly">
+          Subscribe Yearly (&#8377;{{ "{:,}".format(plans.yearly.price_inr) }})
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const errBox = document.getElementById("billingError");
+    function showErr(msg) {
+      errBox.textContent = msg;
+      errBox.style.display = "block";
+    }
+
+    async function verifyAndUnlock(payload) {
+      const vr = await fetch("/api/billing/verify-payment", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const vdata = await vr.json();
+      if (!vr.ok) throw new Error(vdata.error || "Payment verification failed.");
+      window.location.href = vdata.redirect || "/";
+    }
+
+    document.querySelectorAll("[data-plan]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        errBox.style.display = "none";
+        const plan = btn.dataset.plan;
+        const origText = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = "Initializing Checkout...";
+
+        try {
+          const resp = await fetch("/api/billing/create-order", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ plan }),
+          });
+          const data = await resp.json();
+          if (!resp.ok) throw new Error(data.error || "Order creation failed.");
+
+          if (data.mode === "demo") {
+            await verifyAndUnlock({ plan, razorpay_order_id: data.order_id });
+            return;
+          }
+
+          const rzp = new Razorpay({
+            key: data.key_id,
+            amount: data.amount_paise,
+            currency: data.currency,
+            name: "HRG Haul Road Analytics",
+            description: data.plan.name,
+            order_id: data.order_id,
+            prefill: data.prefill,
+            theme: { color: "#0A84FF" },
+            handler: async function (response) {
+              try {
+                await verifyAndUnlock({
+                  plan,
+                  razorpay_order_id: response.razorpay_order_id,
+                  razorpay_payment_id: response.razorpay_payment_id,
+                  razorpay_signature: response.razorpay_signature,
+                });
+              } catch (e) {
+                showErr(e.message);
+                btn.disabled = false;
+                btn.textContent = origText;
+              }
+            },
+            modal: {
+              ondismiss: function () {
+                btn.disabled = false;
+                btn.textContent = origText;
+              },
+            },
+          });
+          rzp.open();
+        } catch (err) {
+          showErr(err.message);
+          btn.disabled = false;
+          btn.textContent = origText;
+        }
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,411 @@
+/* =========================================================================
+   HRG SaaS Pages (Login, Signup, Pricing Paywall, Owner Admin)
+   Matches the minimalist #F7F9FC / #FFFFFF / #0A84FF dashboard aesthetic.
+   ========================================================================= */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body.saas-body {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: #F7F9FC;
+  color: #141625;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.saas-topbar {
+  background: #FFFFFF;
+  border-bottom: 1px solid #EDF1F7;
+  padding: 14px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.saas-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: #141625;
+  font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+  font-weight: 800;
+  font-size: 18px;
+}
+
+.saas-brand-ring {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 5px solid #141625;
+}
+
+.saas-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.saas-link {
+  text-decoration: none;
+  color: #64748B;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 12px;
+  border-radius: 9px;
+}
+
+.saas-link:hover {
+  background: #F1F5F9;
+  color: #141625;
+}
+
+.saas-center {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 36px 20px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+  background: #FFFFFF;
+  border: 1px solid #EEF2F7;
+  border-radius: 18px;
+  padding: 32px;
+  box-shadow: 0 8px 30px rgba(15, 23, 42, 0.05);
+}
+
+.auth-title {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+
+.auth-sub {
+  font-size: 13.5px;
+  color: #64748B;
+  margin-bottom: 22px;
+}
+
+.form-group {
+  margin-bottom: 14px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: #475569;
+  margin-bottom: 6px;
+}
+
+.form-group input {
+  width: 100%;
+  padding: 11px 13px;
+  border: 1px solid #E2E8F0;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 14px;
+  color: #141625;
+  background: #F8FAFC;
+  outline: none;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.form-group input:focus {
+  border-color: #0A84FF;
+  background: #FFFFFF;
+}
+
+.saas-btn {
+  width: 100%;
+  padding: 12px 18px;
+  border: none;
+  border-radius: 11px;
+  background: #0A84FF;
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.saas-btn:hover:not(:disabled) { background: #006CE0; }
+.saas-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.saas-btn-outline {
+  background: #FFFFFF;
+  color: #141625;
+  border: 1.5px solid #E2E8F0;
+}
+
+.saas-btn-outline:hover { background: #F8FAFC; border-color: #0A84FF; color: #0A84FF; }
+
+.saas-alert {
+  padding: 10px 13px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 16px;
+  background: #FEF2F2;
+  color: #B91C1C;
+  border: 1px solid #FECACA;
+}
+
+.saas-alert-info {
+  background: #EFF6FF;
+  color: #1D4ED8;
+  border-color: #BFDBFE;
+}
+
+.auth-footer {
+  text-align: center;
+  margin-top: 18px;
+  font-size: 13px;
+  color: #64748B;
+}
+
+.auth-footer a {
+  color: #0A84FF;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* Pricing Paywall */
+.pricing-wrap {
+  width: 100%;
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 36px 20px 60px;
+}
+
+.pricing-header {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.pricing-header h1 {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+
+.pricing-header p {
+  color: #64748B;
+  font-size: 14.5px;
+}
+
+.plans-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 22px;
+}
+
+@media (max-width: 720px) {
+  .plans-grid { grid-template-columns: 1fr; }
+}
+
+.plan-card {
+  background: #FFFFFF;
+  border: 1.5px solid #E8EDF4;
+  border-radius: 18px;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-shadow: 0 6px 24px rgba(15, 23, 42, 0.04);
+  position: relative;
+}
+
+.plan-card.is-popular {
+  border-color: #0A84FF;
+  box-shadow: 0 12px 34px rgba(10, 132, 255, 0.12);
+}
+
+.plan-badge {
+  align-self: flex-start;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #F1F5F9;
+  color: #475569;
+}
+
+.plan-card.is-popular .plan-badge {
+  background: #EFF6FF;
+  color: #0A84FF;
+}
+
+.plan-name {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.plan-price {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.plan-price strong {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 36px;
+  font-weight: 800;
+}
+
+.plan-price span {
+  font-size: 13.5px;
+  color: #64748B;
+  font-weight: 600;
+}
+
+.plan-note {
+  font-size: 13px;
+  color: #16A34A;
+  font-weight: 600;
+}
+
+.plan-features {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 13.5px;
+  color: #334155;
+  flex: 1;
+}
+
+.plan-features li::before {
+  content: "✓";
+  color: #0A84FF;
+  font-weight: 800;
+  margin-right: 9px;
+}
+
+/* Admin Panel */
+.admin-wrap {
+  width: 100%;
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 28px 20px 60px;
+}
+
+.admin-card {
+  background: #FFFFFF;
+  border: 1px solid #EEF2F7;
+  border-radius: 16px;
+  padding: 22px;
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  margin-top: 14px;
+}
+
+.admin-table th {
+  text-align: left;
+  padding: 10px;
+  background: #F8FAFC;
+  color: #64748B;
+  font-weight: 700;
+  border-bottom: 1px solid #E2E8F0;
+}
+
+.admin-table td {
+  padding: 11px 10px;
+  border-bottom: 1px solid #F1F5F9;
+}
+
+.status-pill {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.status-active { background: #ECFDF5; color: #15803D; }
+.status-none   { background: #FEF2F2; color: #B91C1C; }
+
+.adm-btn {
+  border: 1px solid #E2E8F0;
+  background: #FFFFFF;
+  color: #141625;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+  margin-right: 4px;
+}
+
+.adm-btn:hover { border-color: #0A84FF; color: #0A84FF; }
+.adm-btn-danger:hover { border-color: #DC2626; color: #DC2626; }
+
+/* Sidebar Account Mini-Card (inside index.html) */
+.sidebar-account {
+  margin-top: 12px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  background: #F5F8FC;
+  border: 1px solid #E8EDF4;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.acct-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.acct-name {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #141625;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.acct-badge {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #EFF6FF;
+  color: #0A84FF;
+}
+
+.acct-links {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.acct-links a {
+  color: #64748B;
+  text-decoration: none;
+}
+
+.acct-links a:hover {
+  color: #0A84FF;
+}

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Owner Admin Panel — HRG</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='saas.css') }}?v=1" />
+</head>
+<body class="saas-body">
+  <header class="saas-topbar">
+    <a href="/" class="saas-brand">
+      <span class="saas-brand-ring"></span>
+      <span>HRG Admin</span>
+    </a>
+    <div class="saas-nav-links">
+      <a href="/" class="saas-link">Open Dashboard</a>
+      <a href="/pricing" class="saas-link">Pricing Page</a>
+      <a href="/logout" class="saas-link">Logout</a>
+    </div>
+  </header>
+
+  <main class="admin-wrap">
+    <div class="admin-card">
+      <h1 class="auth-title" style="margin-bottom:4px;">Users &amp; Subscriptions</h1>
+      <p class="auth-sub" style="margin-bottom:12px;">
+        Grant Monthly (+30d, &#8377;{{ plans.monthly.price_inr }}) or Yearly (+365d, &#8377;{{ plans.yearly.price_inr }}) access for offline/PO clients or revoke expired accounts.
+      </p>
+      <div style="overflow-x:auto;">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>User</th>
+              <th>Mine / Org</th>
+              <th>Role</th>
+              <th>Status</th>
+              <th>Plan</th>
+              <th>Expires</th>
+              <th>Runs</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="adminUsersTbody">
+            <tr><td colspan="8" style="color:#64748B;">Loading users...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    async function loadUsers() {
+      const resp = await fetch("/api/admin/users");
+      const data = await resp.json();
+      const tbody = document.getElementById("adminUsersTbody");
+      tbody.innerHTML = "";
+      (data.users || []).forEach((u) => {
+        const tr = document.createElement("tr");
+        const statusCls = u.is_active ? "status-active" : "status-none";
+        const statusTxt = u.role === "admin" ? "Owner" : (u.is_active ? "Active" : "Locked");
+        tr.innerHTML = `
+          <td><strong>${u.full_name}</strong><br/><span style="color:#64748B;font-size:12px;">${u.email}</span></td>
+          <td>${u.mine_name}</td>
+          <td>${u.role}</td>
+          <td><span class="status-pill ${statusCls}">${statusTxt}</span></td>
+          <td>${u.plan_type}</td>
+          <td>${u.expires_at}</td>
+          <td>${u.runs}</td>
+          <td>
+            ${u.role === "admin" ? "—" : `
+              <button class="adm-btn" onclick="grantPlan(${u.id}, 'monthly')">+30d Monthly</button>
+              <button class="adm-btn" onclick="grantPlan(${u.id}, 'yearly')">+365d Yearly</button>
+              <button class="adm-btn adm-btn-danger" onclick="revokePlan(${u.id})">Revoke</button>
+            `}
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function grantPlan(userId, plan) {
+      await fetch("/api/admin/grant", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ user_id: userId, plan }),
+      });
+      loadUsers();
+    }
+
+    async function revokePlan(userId) {
+      await fetch("/api/admin/revoke", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ user_id: userId }),
+      });
+      loadUsers();
+    }
+
+    loadUsers();
+  </script>
+</body>
+</html>

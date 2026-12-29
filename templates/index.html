@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=5" />
   <link rel="stylesheet" href="{{ url_for('static', filename='undulations.css') }}?v=3" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='saas.css') }}?v=1" />
 </head>
 <body>
   <div class="app-shell">
@@ -178,6 +179,24 @@
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
         </button>
       </div>
+      {% if current_user %}
+      <!-- Logged-in User & Subscription Card -->
+      <div class="sidebar-account">
+        <div class="acct-row">
+          <span class="acct-name" title="{{ current_user.email }}">{{ current_user.full_name }}</span>
+          <span class="acct-badge">
+            {% if current_user.role == 'admin' %}Admin{% elif active_sub %}{{ active_sub.plan_type }}{% else %}Plan{% endif %}
+          </span>
+        </div>
+        <div class="acct-links">
+          <a href="/pricing">Plan</a>
+          {% if current_user.role == 'admin' %}
+          <a href="/admin">Admin</a>
+          {% endif %}
+          <a href="/logout" style="margin-left:auto;color:#DC2626;">Logout</a>
+        </div>
+      </div>
+      {% endif %}
     </aside>
 
     <!-- Main Workspace Canvas -->

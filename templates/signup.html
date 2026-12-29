@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create Account — HRG Haul Road Analytics</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='saas.css') }}?v=1" />
+</head>
+<body class="saas-body">
+  <header class="saas-topbar">
+    <a href="/login" class="saas-brand">
+      <span class="saas-brand-ring"></span>
+      <span>HRG</span>
+    </a>
+    <div class="saas-nav-links">
+      <a href="/login" class="saas-link">Sign In</a>
+    </div>
+  </header>
+
+  <main class="saas-center">
+    <div class="auth-card">
+      <h1 class="auth-title">Create Account</h1>
+      <p class="auth-sub">Sign up to choose your Monthly or Yearly subscription plan</p>
+
+      {% if error %}
+      <div class="saas-alert">{{ error }}</div>
+      {% endif %}
+
+      <form method="POST" action="/signup">
+        <div class="form-group">
+          <label for="full_name">Full Name</label>
+          <input id="full_name" name="full_name" type="text" value="{{ form.get('full_name', '') }}" placeholder="e.g. Rajesh Kumar" required autofocus />
+        </div>
+        <div class="form-group">
+          <label for="mine_name">Mine / Organization Name</label>
+          <input id="mine_name" name="mine_name" type="text" value="{{ form.get('mine_name', '') }}" placeholder="e.g. Joda East Iron Mine" />
+        </div>
+        <div class="form-group">
+          <label for="email">Work Email</label>
+          <input id="email" name="email" type="email" value="{{ form.get('email', '') }}" placeholder="engineer@mine.com" required />
+        </div>
+        <div class="form-group">
+          <label for="password">Password (min 6 characters)</label>
+          <input id="password" name="password" type="password" minlength="6" placeholder="Create a strong password" required />
+        </div>
+        <button type="submit" class="saas-btn">Continue to Subscription Plans</button>
+      </form>
+
+      <div class="auth-footer">
+        Already registered? <a href="/login">Sign in</a>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

@@ -14,11 +14,22 @@ import json
 import os
 import shutil
 import uuid
-from flask import Flask, render_template, request, jsonify, send_from_directory, abort
+from datetime import timedelta
+from flask import Flask, render_template, request, jsonify, send_from_directory, abort, redirect
 from werkzeug.utils import secure_filename
 from processor import process_telemetry_file, DEFAULT_MIN_RED_LENGTH_M
 from report_generator import generate_official_reports
 from undulations_module import undulations_bp
+from saas_module import (
+    init_db,
+    auth_bp,
+    billing_bp,
+    admin_bp,
+    get_current_user,
+    get_active_subscription,
+    has_active_access,
+    record_analysis_history,
+)
 
 BASE_DIR    = os.path.dirname(os.path.abspath(__file__))
 UPLOAD_DIR  = os.path.join(BASE_DIR, "uploads")
@@ -29,10 +40,43 @@ os.makedirs(UPLOAD_DIR, exist_ok=True)
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 app = Flask(__name__)
+app.secret_key = os.environ.get("SECRET_KEY") or "dev-hra-secret-key-change-in-production"
+app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=14)
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 app.config["MAX_CONTENT_LENGTH"] = 100 * 1024 * 1024  # 100 MB max upload
 app.config["TEMPLATES_AUTO_RELOAD"] = True
 app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 0
+
+init_db()
+app.register_blueprint(auth_bp)
+app.register_blueprint(billing_bp)
+app.register_blueprint(admin_bp)
 app.register_blueprint(undulations_bp)
+
+
+@app.before_request
+def enforce_subscription_paywall():
+    path = request.path or "/"
+    public_exact = {"/health", "/api/undulations/health", "/login", "/signup", "/logout", "/pricing", "/api/me"}
+    public_prefixes = ("/static/", "/api/billing/", "/admin", "/api/admin/")
+    if path in public_exact or path.startswith(public_prefixes):
+        return None
+
+    user = get_current_user()
+    is_api = path.startswith("/api/") or path.startswith("/download/")
+    if not user:
+        if is_api:
+            return jsonify({"error": "Authentication required. Please log in."}), 401
+        return redirect("/login")
+
+    if not has_active_access(user):
+        if is_api:
+            return jsonify({
+                "error": "Active Monthly or Yearly subscription required. Visit /pricing to subscribe."
+            }), 402
+        return redirect("/pricing")
+    return None
 
 
 @app.after_request
@@ -51,7 +95,9 @@ def health():
 
 @app.route("/", methods=["GET"])
 def index():
-    return render_template("index.html")
+    user = get_current_user()
+    sub = get_active_subscription(user.id) if user else None
+    return render_template("index.html", current_user=user, active_sub=sub)
 
 
 @app.route("/api/process", methods=["POST"])
@@ -95,6 +141,20 @@ def api_process():
         # Persist lightweight job payload for on-demand Official PPT/PDF report generation
         with open(os.path.join(job_output_dir, "job_data.json"), "w", encoding="utf-8") as jf:
             json.dump(result, jf)
+
+        user = get_current_user()
+        if user:
+            record_analysis_history(
+                user_id=user.id,
+                suite="gradient",
+                filename=uploaded.filename,
+                dataset_label=result["meta"].get("date_str", ""),
+                summary={
+                    "steep_red_count": result["meta"].get("steep_red_count", 0),
+                    "valid_points":    result["meta"].get("valid_points", 0),
+                    "steepest_ratio":  result["meta"].get("steepest_ratio", "N/A"),
+                },
+            )
 
         return jsonify({
             "job_id":          job_id,
