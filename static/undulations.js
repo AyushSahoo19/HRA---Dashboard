@@ -250,7 +250,7 @@
     clearError();
     if (!file) {
       selectedFile = null;
-      fileLabel.textContent = "Drop .csv, .xlsx, .xlsm, or .xls telemetry file here";
+      fileLabel.textContent = "No file selected";
       runBtn.disabled = true;
       return;
     }
@@ -697,7 +697,7 @@
     } finally {
       runBtn.disabled = !selectedFile;
       runSpinner.classList.add("hidden");
-      runText.textContent = "Run Undulations Analysis";
+      runText.textContent = "Run Analysis";
     }
   });
 

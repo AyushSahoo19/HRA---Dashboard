@@ -459,3 +459,28 @@
   border-color: #0A84FF;
   color: #0A84FF;
 }
+
+
+/* Align Undulations inline upload pills with Gradient upload bar */
+.und-upload-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.und-label-pill input {
+  width: 68px !important;
+  text-align: left !important;
+}
+
+.und-preset-pill select {
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #141625;
+  outline: none;
+  cursor: pointer;
+}

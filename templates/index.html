@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=5" />
-  <link rel="stylesheet" href="{{ url_for('static', filename='undulations.css') }}?v=2" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='undulations.css') }}?v=3" />
 </head>
 <body>
   <div class="app-shell">
@@ -581,81 +581,114 @@
         <!-- UNDULATIONS SUITE VIEW 1: FULL-PHASED UNDULATIONS OVERVIEW       -->
         <!-- ================================================================ -->
         <section id="view-und-overview" class="view-pane" aria-label="Undulations Overview">
+          <!-- 1. Unified 5-Column KPI Metric Strip (Matching Gradient Strip) -->
+          <div class="kpi-strip card" aria-label="Undulations Key Metrics">
+            <div class="kpi-cell">
+              <div class="kpi-head">
+                <span class="sq-dot dot-azure" aria-hidden="true"></span>
+                <span class="kpi-label">Total Rows</span>
+              </div>
+              <div id="undKpiRows" class="kpi-val">—</div>
+              <div class="kpi-foot">
+                <span class="pill pill-neutral">telemetry</span>
+              </div>
+            </div>
+
+            <div class="kpi-cell">
+              <div class="kpi-head">
+                <span class="sq-dot dot-mint" aria-hidden="true"></span>
+                <span class="kpi-label">Valid GPS</span>
+              </div>
+              <div id="undKpiGps" class="kpi-val">—</div>
+              <div class="kpi-foot">
+                <span class="pill pill-green">parsed</span>
+              </div>
+            </div>
+
+            <div class="kpi-cell">
+              <div class="kpi-head">
+                <span class="sq-dot dot-coral" aria-hidden="true"></span>
+                <span class="kpi-label">Max |Rack|</span>
+              </div>
+              <div id="undKpiRack" class="kpi-val">—</div>
+              <div class="kpi-foot">
+                <span class="pill pill-red">diagonal</span>
+              </div>
+            </div>
+
+            <div class="kpi-cell">
+              <div class="kpi-head">
+                <span class="sq-dot dot-violet" aria-hidden="true"></span>
+                <span class="kpi-label">Max |Bias|</span>
+              </div>
+              <div id="undKpiBias" class="kpi-val">—</div>
+              <div class="kpi-foot">
+                <span class="pill pill-red">lateral</span>
+              </div>
+            </div>
+
+            <div class="kpi-cell">
+              <div class="kpi-head">
+                <span class="sq-dot dot-amber" aria-hidden="true"></span>
+                <span class="kpi-label">Session Splits</span>
+              </div>
+              <div id="undKpiSplits" class="kpi-val">—</div>
+              <div class="kpi-foot">
+                <span class="pill pill-blue">&gt; 30s gap</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Compact Upload Bar / Collapsible Dropzone (Exact Gradient Format) -->
+          <div id="undUploadCard" class="card upload-card">
+            <div id="undUploadExpanded" class="upload-expanded">
+              <div id="undDropZone" class="drop-zone" tabindex="0" role="button" aria-label="Drop CSV or Excel telemetry file or click to browse">
+                <input id="undFileInput" type="file" accept=".csv,.xlsx,.xlsm,.xls" hidden />
+                <div class="drop-icon" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="17 8 12 3 7 8"/>
+                    <line x1="12" y1="3" x2="12" y2="15"/>
+                  </svg>
+                </div>
+                <div class="drop-copy">
+                  <span class="drop-main">Drop <strong>.csv</strong> or <strong>.xlsx</strong> telemetry, or <span class="link-blue">browse</span></span>
+                  <span id="undFileLabel" class="drop-sub">No file selected</span>
+                </div>
+              </div>
+
+              <div class="upload-controls und-upload-controls">
+                <label class="min-len-pill und-label-pill" for="undDatasetLabel">
+                  <span>Label</span>
+                  <input id="undDatasetLabel" type="text" placeholder="Auto" />
+                </label>
+                <label class="min-len-pill und-preset-pill" for="undPresetSelect">
+                  <span>Bands</span>
+                  <select id="undPresetSelect">
+                    <option value="official" selected>Official (14–18.9)</option>
+                    <option value="integer_bands">Integer (14–18)</option>
+                  </select>
+                </label>
+                <button id="undRunBtn" type="button" class="btn-primary" disabled>
+                  <span id="undRunSpinner" class="spinner hidden" aria-hidden="true"></span>
+                  <span id="undRunText">Run Analysis</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="undUploadCollapsed" class="upload-collapsed hidden">
+              <div class="status-left">
+                <span class="status-dot-ok" aria-hidden="true"></span>
+                <strong id="undActiveFileName" class="status-filename">—</strong>
+                <span id="undDatasetTag" class="status-meta">—</span>
+              </div>
+              <button id="undChangeFileBtn" type="button" class="btn-ghost-sm">Change File</button>
+            </div>
+
+            <div id="undErrorBanner" class="error-banner hidden" role="alert"></div>
+          </div>
+
           <div class="und-stack">
-            <!-- 1. Unified 5-Column KPI Bar -->
-            <div class="kpi-strip">
-              <div class="kpi-cell">
-                <div class="kpi-head"><span class="sq-dot dot-azure"></span><span>Total Rows</span></div>
-                <div id="undKpiRows" class="kpi-num">—</div>
-              </div>
-              <div class="kpi-cell">
-                <div class="kpi-head"><span class="sq-dot dot-mint"></span><span>Valid GPS Points</span></div>
-                <div id="undKpiGps" class="kpi-num">—</div>
-              </div>
-              <div class="kpi-cell">
-                <div class="kpi-head"><span class="sq-dot dot-coral"></span><span>Max |Rack|</span></div>
-                <div id="undKpiRack" class="kpi-num">—</div>
-              </div>
-              <div class="kpi-cell">
-                <div class="kpi-head"><span class="sq-dot dot-violet"></span><span>Max |Bias|</span></div>
-                <div id="undKpiBias" class="kpi-num">—</div>
-              </div>
-              <div class="kpi-cell">
-                <div class="kpi-head"><span class="sq-dot dot-amber"></span><span>Session Splits</span></div>
-                <div id="undKpiSplits" class="kpi-num">—</div>
-              </div>
-            </div>
-
-            <!-- 2. Collapsible Upload Card -->
-            <div class="card">
-              <div id="undUploadExpanded">
-                <div class="und-upload-grid">
-                  <div id="undDropZone" class="und-dropzone" tabindex="0" role="button" aria-label="Upload telemetry CSV or Excel file">
-                    <input id="undFileInput" type="file" accept=".csv,.xlsx,.xlsm,.xls" hidden />
-                    <div class="und-drop-icon" aria-hidden="true">
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                        <polyline points="17 8 12 3 7 8"/>
-                        <line x1="12" y1="3" x2="12" y2="15"/>
-                      </svg>
-                    </div>
-                    <div>
-                      <div id="undFileLabel" class="und-drop-title">Drop .csv, .xlsx, .xlsm, or .xls telemetry file here</div>
-                      <div class="und-drop-sub">Auto-computes Rack &amp; Bias if missing &bull; 30s session split &bull; 5-decimal deduplication</div>
-                    </div>
-                  </div>
-
-                  <div class="und-controls-row">
-                    <label class="und-input-pill" for="undDatasetLabel">
-                      <span>Label</span>
-                      <input id="undDatasetLabel" type="text" placeholder="Auto" />
-                    </label>
-                    <label class="und-input-pill" for="undPresetSelect">
-                      <span>Bands</span>
-                      <select id="undPresetSelect">
-                        <option value="official" selected>Official (14, 14.5, 16.1, 17.5, 18.9)</option>
-                        <option value="integer_bands">Integer (14, 16, 17, 18)</option>
-                      </select>
-                    </label>
-                    <button id="undRunBtn" type="button" class="btn-primary" disabled>
-                      <span id="undRunSpinner" class="spinner hidden" aria-hidden="true"></span>
-                      <span id="undRunText">Run Undulations Analysis</span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              <div id="undUploadCollapsed" class="upload-collapsed hidden">
-                <div class="status-left">
-                  <span class="status-dot-ok" aria-hidden="true"></span>
-                  <strong id="undActiveFileName" class="status-filename">—</strong>
-                  <span id="undDatasetTag" class="status-meta">—</span>
-                </div>
-                <button id="undChangeFileBtn" type="button" class="btn-ghost-sm">Change File</button>
-              </div>
-
-              <div id="undErrorBanner" class="error-banner hidden" role="alert"></div>
-            </div>
 
             <!-- 3. Main Centerpiece Card: Live Undulations Statistics (Google Map | Severity Chart) -->
             <div class="card chart-card">
@@ -962,6 +995,6 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="{{ url_for('static', filename='script.js') }}?v=6"></script>
-  <script src="{{ url_for('static', filename='undulations.js') }}?v=5"></script>
+  <script src="{{ url_for('static', filename='undulations.js') }}?v=6"></script>
 </body>
 </html>
